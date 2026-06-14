@@ -18,6 +18,7 @@ Dependencies (`numpy`, `matplotlib`, `scipy`) are installed automatically by `uv
 
 ```bash
 uv run main.py a11 a12 a21 a22
+uv run main.py a11 a12 a21 a22 --export output.png
 ```
 
 Matrix layout:
@@ -27,7 +28,9 @@ A = [ a11  a12 ]
     [ a21  a22 ]
 ```
 
-### Example
+The `--export` flag saves the plot to a PNG file and exits without opening a window.
+
+## Example
 
 ```bash
 uv run main.py 5 3 -1 1
@@ -40,6 +43,16 @@ x₁' = 5x₁ + 3x₂
 x₂' = -x₁ + x₂
 ```
 
+Eigenvalues: λ₁ = 4, λ₂ = 2 → **unstable node** at the origin.
+
+![Unstable node phase portrait for A = [[5, 3], [-1, 1]]](examples/unstable-node.png)
+
+To regenerate the sample image:
+
+```bash
+uv run main.py 5 3 -1 1 --export examples/unstable-node.png
+```
+
 ## Output
 
 The script prints to the terminal:
@@ -48,7 +61,7 @@ The script prints to the terminal:
 - eigenvalues and eigenvectors
 - equilibrium classification at the origin
 
-It then opens an interactive plot with:
+By default, it then opens an interactive plot with:
 
 - vector field and streamlines
 - nullclines (`x₁' = 0` and `x₂' = 0`)

@@ -3,29 +3,41 @@ Phase portrait for 2D linear systems: X' = A·X
 
 Usage:
     uv run main.py a11 a12 a21 a22
+    uv run main.py a11 a12 a21 a22 --export output.png
 """
 
 import argparse
 import sys
 
 import numpy as np
+
+if "--export" in sys.argv:
+    import matplotlib
+    matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
 
 
-def load_matrix(argv: list[str]) -> np.ndarray:
-    """Read a11 a12 a21 a22 from the CLI."""
+def parse_args(argv: list[str]) -> tuple[np.ndarray, str | None]:
+    """Read matrix coefficients and optional export path from the CLI."""
     parser = argparse.ArgumentParser(
         description="Phase portrait for X' = A·X",
-        epilog="example: uv run main.py 5 3 -1 1",
+        epilog="example: uv run main.py 5 3 -1 1 --export portrait.png",
     )
     parser.add_argument("a11", type=float, help="element a11")
     parser.add_argument("a12", type=float, help="element a12")
     parser.add_argument("a21", type=float, help="element a21")
     parser.add_argument("a22", type=float, help="element a22")
+    parser.add_argument(
+        "--export",
+        metavar="FILENAME",
+        help="save the plot to a PNG file instead of opening a window",
+    )
     args = parser.parse_args(argv)
 
-    return np.array([[args.a11, args.a12], [args.a21, args.a22]], dtype=float)
+    matrix = np.array([[args.a11, args.a12], [args.a21, args.a22]], dtype=float)
+    return matrix, args.export
 
 
 def analyze_system(A: np.ndarray) -> None:
@@ -105,8 +117,8 @@ def vector_field(A: np.ndarray, x: np.ndarray, y: np.ndarray):
     return u, v
 
 
-def plot_phase_portrait(A: np.ndarray) -> None:
-    """Open the phase portrait; the script exits when the window is closed."""
+def plot_phase_portrait(A: np.ndarray, export_path: str | None = None) -> None:
+    """Show the phase portrait, or save it to a PNG file."""
     limit = 3.0
     n = 25
     x = np.linspace(-limit, limit, n)
@@ -210,14 +222,20 @@ def plot_phase_portrait(A: np.ndarray) -> None:
     ax.legend(loc="upper right", fontsize=8)
 
     plt.tight_layout()
-    print("\nWindow open. Close it to exit the script.")
-    plt.show()
+
+    if export_path:
+        plt.savefig(export_path, dpi=150, bbox_inches="tight")
+        print(f"\nPlot saved to: {export_path}")
+        plt.close()
+    else:
+        print("\nWindow open. Close it to exit the script.")
+        plt.show()
 
 
 def main():
-    A = load_matrix(sys.argv[1:])
+    A, export_path = parse_args(sys.argv[1:])
     analyze_system(A)
-    plot_phase_portrait(A)
+    plot_phase_portrait(A, export_path)
 
 
 if __name__ == "__main__":
