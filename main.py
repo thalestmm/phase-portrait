@@ -8,6 +8,7 @@ Usage:
 """
 
 import argparse
+import signal
 import sys
 
 import numpy as np
@@ -256,8 +257,27 @@ def plot_phase_portrait(A: np.ndarray, export_path: str | None = None) -> None:
         print(f"\nPlot saved to: {export_path}")
         plt.close()
     else:
-        print("\nWindow open. Close it to exit the script.")
+        show_plot_window()
+
+
+def show_plot_window() -> None:
+    """Open the plot window and exit cleanly on Ctrl+C."""
+    print("\nWindow open. Close it or press Ctrl+C to exit.")
+
+    def on_sigint(_signum, _frame):
+        plt.close("all")
+        raise KeyboardInterrupt
+
+    previous_handler = signal.getsignal(signal.SIGINT)
+    signal.signal(signal.SIGINT, on_sigint)
+    try:
         plt.show()
+    except KeyboardInterrupt:
+        print("\nExited.")
+        sys.exit(0)
+    finally:
+        signal.signal(signal.SIGINT, previous_handler)
+        plt.close("all")
 
 
 def main():
@@ -271,4 +291,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nExited.")
+        sys.exit(0)
