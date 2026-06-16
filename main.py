@@ -2,6 +2,7 @@
 Phase portrait for 2D linear systems: X' = A·X
 
 Usage:
+    uv run main.py
     uv run main.py a11 a12 a21 a22
     uv run main.py a11 a12 a21 a22 --export output.png
 """
@@ -38,6 +39,33 @@ def parse_args(argv: list[str]) -> tuple[np.ndarray, str | None]:
 
     matrix = np.array([[args.a11, args.a12], [args.a21, args.a22]], dtype=float)
     return matrix, args.export
+
+
+def prompt_float(label: str) -> float:
+    """Read a single matrix coefficient from stdin."""
+    while True:
+        raw = input(f"  {label}: ").strip()
+        try:
+            return float(raw)
+        except ValueError:
+            print("    Please enter a valid number.")
+
+
+def prompt_interactive() -> tuple[np.ndarray, str | None]:
+    """Prompt for matrix coefficients and an optional export path."""
+    print("Enter the 2×2 matrix A for X' = A·X:")
+    print("  A = [ a11  a12 ]")
+    print("      [ a21  a22 ]")
+    print()
+    a11 = prompt_float("a11")
+    a12 = prompt_float("a12")
+    a21 = prompt_float("a21")
+    a22 = prompt_float("a22")
+
+    export_path = input("\nExport to PNG (leave blank to open a window): ").strip() or None
+
+    matrix = np.array([[a11, a12], [a21, a22]], dtype=float)
+    return matrix, export_path
 
 
 def analyze_system(A: np.ndarray) -> None:
@@ -233,7 +261,11 @@ def plot_phase_portrait(A: np.ndarray, export_path: str | None = None) -> None:
 
 
 def main():
-    A, export_path = parse_args(sys.argv[1:])
+    argv = sys.argv[1:]
+    if not argv:
+        A, export_path = prompt_interactive()
+    else:
+        A, export_path = parse_args(argv)
     analyze_system(A)
     plot_phase_portrait(A, export_path)
 
